@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neighborhood Garage Sales</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top left, #fde68a 0, #f3f4f6 45%, #e5e7eb 100%);
+      color: #111827;
+      padding: 1.5rem;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 1.5rem;
+      position: relative;
+    }
+
+    .banner {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      padding: 0.6rem 1.2rem;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #f97316, #facc15);
+      color: #111827;
+      box-shadow: 0 18px 25px -18px rgba(0, 0, 0, 0.5);
+      margin-bottom: 0.5rem;
+      transform: rotate(-1.5deg);
+    }
+
+    .banner-tag {
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.8);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      margin-bottom: 0.25rem;
+    }
+
+    header p {
+      color: #4b5563;
+      font-size: 0.95rem;
+    }
+
+    .bunting {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: -0.7rem;
+      height: 24px;
+      background-image: linear-gradient(135deg, #f97316 0 20%, #facc15 20% 40%, #22c55e 40% 60%, #3b82f6 60% 80%, #ec4899 80% 100%);
+      mask-image: linear-gradient(90deg, transparent 0, black 10%, black 90%, transparent 100%);
+      clip-path: polygon(0 0, 100% 0, 100% 50%, 95% 100%, 90% 50%, 85% 100%, 80% 50%, 75% 100%, 70% 50%, 65% 100%, 60% 50%, 55% 100%, 50% 50%, 45% 100%, 40% 50%, 35% 100%, 30% 50%, 25% 100%, 20% 50%, 15% 100%, 10% 50%, 5% 100%, 0 50%);
+      opacity: 0.85;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 0.75rem;
+      padding: 1rem 1.25rem;
+      box-shadow: 0 10px 15px -10px rgba(0, 0, 0, 0.2);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(249, 115, 22, 0.04),
+        rgba(249, 115, 22, 0.04) 10px,
+        rgba(250, 204, 21, 0.04) 10px,
+        rgba(250, 204, 21, 0.04) 20px
+      );
+      opacity: 0.8;
+    }
+
+    .card > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    h2 {
+      font-size: 1.1rem;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .card-subtitle {
+      font-size: 0.8rem;
+      color: #6b7280;
+      margin-bottom: 0.5rem;
+    }
+
+    .notice {
+      background: #eff6ff;
+      border: 1px dashed #bfdbfe;
+      border-radius: 0.75rem;
+      padding: 0.5rem 0.75rem;
+      font-size: 0.8rem;
+      color: #1e40af;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.4rem;
+    }
+
+    .notice-emoji {
+      font-size: 1rem;
+    }
+
+    .divider {
+      border: 0;
+      border-top: 1px dashed #e5e7eb;
+      margin: 0.85rem 0;
+    }
+
+    form {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #374151;
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .label-tag {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: #fee2e2;
+      color: #b91c1c;
+      border-radius: 999px;
+      padding: 0.05rem 0.4rem;
+    }
+
+    .help-text {
+      font-size: 0.75rem;
+      color: #6b7280;
+    }
+
+    input,
+    textarea,
+    select {
+      border-radius: 0.5rem;
+      border: 1px solid #d1d5db;
+      padding: 0.5rem 0.6rem;
+      font-size: 0.9rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease, transform 0.05s ease;
+      background-color: #f9fafb;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      outline: none;
+      border-color: #f97316;
+      box-shadow: 0 0 0 1px rgba(249, 115, 22, 0.45);
+      background-color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    textarea {
+      min-height: 70px;
+      resize: vertical;
+    }
+
+    .inline-fields {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+
+    @media (max-width: 600px) {
+      .inline-fields {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .button-row {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: flex-end;
+      margin-top: 0.5rem;
+    }
+
+    button {
+      border-radius: 9999px;
+      padding: 0.45rem 1.1rem;
+      font-size: 0.9rem;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease, opacity 0.1s ease;
+    }
+
+    button:active {
+      transform: translateY(1px) scale(0.99);
+      box-shadow: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f97316, #facc15);
+      color: #111827;
+      box-shadow: 0 8px 15px -8px rgba(249, 115, 22, 0.6);
+    }
+
+    .btn-primary:hover {
+      opacity: 0.95;
+    }
+
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      margin-bottom: 0.75rem;
+    }
+
+    .toolbar input {
+      max-width: 260px;
+    }
+
+    .quick-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .chip {
+      border-radius: 999px;
+      border: 1px solid #e5e7eb;
+      padding: 0.15rem 0.65rem;
+      font-size: 0.75rem;
+      background: #f9fafb;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .chip.active {
+      background: #f97316;
+      color: #111827;
+      border-color: #ea580c;
+      font-weight: 600;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.25rem 0.7rem;
+      border-radius: 9999px;
+      background: #e5e7eb;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: #374151;
+      gap: 0.2rem;
+    }
+
+    .pill-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #10b981;
+    }
+
+    .sale-list {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .sale-card {
+      border-radius: 0.75rem;
+      border: 1px solid #e5e7eb;
+      background: #ffffff;
+      padding: 0.9rem 1rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.5rem;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, border-color 0.15s ease;
+    }
+
+    .sale-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 22px -12px rgba(0, 0, 0, 0.4);
+      border-color: #f97316;
+    }
+
+    .sale-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+      align-items: flex-start;
+    }
+
+    .sale-title {
+      font-weight: 800;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .sale-title-tag {
+      font-size: 0.7rem;
+      padding: 0.1rem 0.5rem;
+      border-radius: 999px;
+      background: #fee2e2;
+      color: #b91c1c;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .sale-date {
+      font-size: 0.8rem;
+      color: #4b5563;
+      text-align: right;
+    }
+
+    .sale-body {
+      font-size: 0.85rem;
+      color: #374151;
+      display: grid;
+      gap: 0.25rem;
+    }
+
+    .sale-body strong {
+      font-weight: 600;
+    }
+
+    .sale-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.25rem;
+    }
+
+    .sale-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .sale-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem;
+      font-size: 0.75rem;
+    }
+
+    .tag {
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #fcd34d;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 1.5rem 0.75rem;
+      color: #6b7280;
+      font-size: 0.9rem;
+    }
+
+    .link-btn {
+      font-size: 0.8rem;
+      text-decoration: none;
+      color: #2563eb;
+      font-weight: 600;
+    }
+
+    .link-btn:hover {
+      text-decoration: underline;
+    }
+
+    .meta-line {
+      font-size: 0.8rem;
+      color: #6b7280;
+    }
+
+    .preview {
+      margin-top: 0.9rem;
+      border-radius: 0.75rem;
+      border: 1px dashed #e5e7eb;
+      padding: 0.6rem 0.75rem;
+      background: #fffbeb;
+      font-size: 0.8rem;
+    }
+
+    .preview-title {
+      font-weight: 700;
+      margin-bottom: 0.2rem;
+    }
+
+    .preview-line {
+      margin-bottom: 0.15rem;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding: 1rem;
+      }
+
+      .container {
+        max-width: 100%;
+      }
+
+      header h1 {
+        font-size: 1.6rem;
+      }
+
+      header p {
+        font-size: 0.9rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 0.75rem;
+      }
+
+      header h1 {
+        font-size: 1.35rem;
+      }
+
+      header p {
+        font-size: 0.8rem;
+      }
+
+      .card {
+        padding: 0.8rem 0.9rem;
+      }
+
+      .toolbar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .toolbar h2 {
+        margin-bottom: 0.25rem;
+      }
+
+      .toolbar input {
+        width: 100%;
+        max-width: none;
+      }
+
+      .button-row {
+        flex-direction: column-reverse;
+        align-items: stretch;
+      }
+
+      button {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .pill {
+        align-self: flex-start;
+      }
+
+      input,
+      textarea,
+      select {
+        font-size: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="bunting" aria-hidden="true"></div>
+      <div class="banner">
+        <span class="banner-tag">Garage Sale</span>
+        <span>🧹 Neighborhood Treasures 🏷️</span>
+      </div>
+      <h1>Neighborhood Garage Sales</h1>
+      <p>Post your sale, show your address, and let neighbors discover your hidden gems.</p>
+    </header>
+
+    <div class="layout">
+      <!-- Left column: account + post form -->
+      <section class="card">
+        <h2>🧍‍♂️ Your Seller Account</h2>
+        <p class="card-subtitle">Register once so your paid listings and payment method are tied to you (saved only in this browser).</p>
+
+        <div class="notice">
+          <span class="notice-emoji">💵</span>
+          <div>
+            Each listing costs <strong>$1 per day</strong> and will automatically disappear after the number of days you set.
+            This is a <strong>front-end demo only</strong> – you'll still need to connect real payments (Stripe, PayPal, etc.) on a backend.
+          </div>
+        </div>
+
+        <form id="userForm" style="margin-bottom: 0.75rem;">
+          <div class="inline-fields">
+            <div class="field-group">
+              <label for="userName">Name <span class="label-tag">Required</span></label>
+              <input id="userName" type="text" placeholder="Your full name" required />
+            </div>
+            <div class="field-group">
+              <label for="userEmail">Email <span class="help-text">optional</span></label>
+              <input id="userEmail" type="email" placeholder="you@example.com" />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="paymentProvider">Payment method <span class="label-tag">Required</span></label>
+            <select id="paymentProvider" required>
+              <option value="">Select a method</option>
+              <option value="Stripe">Stripe (card on file)</option>
+              <option value="PayPal">PayPal</option>
+              <option value="CashApp">Cash App</option>
+              <option value="Venmo">Venmo</option>
+              <option value="Offline">Offline / Cash only</option>
+            </select>
+            <div class="help-text">Demo only: this does not charge anything. In a real app, this would link to your live payment provider.</div>
+          </div>
+
+          <div class="field-group">
+            <label for="paymentDetails">Payment account / card (last 4 or handle)</label>
+            <input id="paymentDetails" type="text" placeholder="e.g. ending in 1234 or @yourhandle" required />
+          </div>
+
+          <div class="button-row" style="justify-content: flex-start; margin-top: 0.35rem;">
+            <button type="submit" class="btn-secondary">Save / Update Account</button>
+          </div>
+          <div id="userStatus" class="meta-line" style="margin-top: 0.35rem;">Not registered yet.</div>
+        </form>
+
+        <hr class="divider" />
+
+        <h2>📦 Add a Garage Sale</h2>
+        <form id="saleForm">
+          <div class="field-group">
+            <label for="title">Sale title</label>
+            <input id="title" type="text" placeholder="Big Spring Cleaning Sale" required />
+          </div>
+
+          <div class="field-group">
+            <label for="address">Address</label>
+            <input id="address" type="text" placeholder="123 Main St, San Jose, CA" required />
+          </div>
+
+          <div class="inline-fields">
+            <div class="field-group">
+              <label for="date">Date</label>
+              <input id="date" type="date" required />
+            </div>
+            <div class="field-group">
+              <label for="time">Time</label>
+              <input id="time" type="text" placeholder="8:00 AM - 1:00 PM" />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="items">Items for sale (comma separated)</label>
+            <textarea id="items" placeholder="Kids clothes, tools, kitchenware, bike, toys"></textarea>
+          </div>
+
+          <div class="field-group">
+            <label for="description">Extra details (optional)</label>
+            <textarea id="description" placeholder="No early birds please. Cash and Venmo accepted."></textarea>
+          </div>
+
+          <div class="inline-fields">
+            <div class="field-group">
+              <label for="contact">Contact info (optional)</label>
+              <input id="contact" type="text" placeholder="555-123-4567" />
+            </div>
+            <div class="field-group">
+              <label for="mapLink">Google Maps link (optional)</label>
+              <input id="mapLink" type="url" placeholder="https://maps.app.goo.gl/..." />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="days">Days to run listing ($1/day)</label>
+            <input id="days" type="number" min="1" max="30" value="1" required />
+            <div class="help-text">Listings are automatically removed after this many days. In a real app, this would be tied to payment.</div>
+          </div>
+
+          <div class="button-row">
+            <button type="button" class="btn-secondary" id="clearFormBtn">Clear</button>
+            <button type="submit" class="btn-primary">+ Post Paid Listing</button>
+          </div>
+        </form>
+
+        <div class="preview" id="previewBox">
+          <div class="preview-title">Live preview</div>
+          <div class="preview-line" id="previewTitle">Add a title to preview your sale card…</div>
+          <div class="preview-line" id="previewAddress"></div>
+          <div class="preview-line" id="previewWhen"></div>
+          <div class="preview-line" id="previewItems"></div>
+        </div>
+      </section>
+
+      <!-- Right column: list / search -->
+      <section>
+        <div class="card">
+          <div class="toolbar">
+            <h2 style="flex: 1 1 auto;">🗺️ Upcoming Sales Near You</h2>
+            <input id="search" type="search" placeholder="Search by item, address, or title" />
+            <span class="pill">
+              <span class="pill-dot"></span>
+              <span id="countLabel">0 sales</span>
+            </span>
+          </div>
+
+          <div class="quick-filters">
+            <button type="button" class="chip active" data-filter="active">Active only</button>
+            <button type="button" class="chip" data-filter="all">All (incl. expired)</button>
+          </div>
+
+          <div class="meta-line" id="shareHint" style="margin-bottom: 0.5rem;">
+            Tip: Tap the <strong>Share</strong> button on a sale to send it to Facebook, Messenger, or Messages.
+          </div>
+
+          <div id="salesList" class="sale-list"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById("saleForm");
+    const salesList = document.getElementById("salesList");
+    const searchInput = document.getElementById("search");
+    const countLabel = document.getElementById("countLabel");
+    const clearFormBtn = document.getElementById("clearFormBtn");
+    const userForm = document.getElementById("userForm");
+    const userStatus = document.getElementById("userStatus");
+    const previewTitle = document.getElementById("previewTitle");
+    const previewAddress = document.getElementById("previewAddress");
+    const previewWhen = document.getElementById("previewWhen");
+    const previewItems = document.getElementById("previewItems");
+    const filterChips = document.querySelectorAll(".chip[data-filter]");
+
+    let currentFilter = "active";
+
+    const STORAGE_KEY = "garage_sales_v3";
+    const USER_KEY = "garage_user_v2";
+
+    function loadUser() {
+      try {
+        const raw = localStorage.getItem(USER_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        console.error("Failed to load user", e);
+        return null;
+      }
+    }
+
+    function saveUser(user) {
+      try {
+        localStorage.setItem(USER_KEY, JSON.stringify(user));
+      } catch (e) {
+        console.error("Failed to save user", e);
+      }
+    }
+
+    function refreshUserUI() {
+      const user = loadUser();
+      if (!user) {
+        userStatus.textContent = "Not registered yet.";
+      } else {
+        const emailPart = user.email ? ` (${user.email})` : "";
+        let status = `Registered as ${user.name}${emailPart}`;
+        if (user.paymentProvider) {
+          const payDetail = user.paymentDetails ? ` (${user.paymentDetails})` : "";
+          status += ` · Payment: ${user.paymentProvider}${payDetail}`;
+        }
+        userStatus.textContent = status;
+      }
+    }
+
+    function loadSales({ includeExpired = false } = {}) {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const list = raw ? JSON.parse(raw) : [];
+        const now = Date.now();
+        if (includeExpired) return list;
+        const active = list.filter((sale) => !sale.expiresAt || sale.expiresAt > now);
+        if (active.length !== list.length) {
+          saveSales(active);
+        }
+        return active;
+      } catch (e) {
+        console.error("Failed to load sales", e);
+        return [];
+      }
+    }
+
+    function saveSales(sales) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(sales));
+      } catch (e) {
+        console.error("Failed to save sales", e);
+      }
+    }
+
+    function createSaleFromForm(user) {
+      const title = document.getElementById("title").value.trim();
+      const address = document.getElementById("address").value.trim();
+      const date = document.getElementById("date").value;
+      const time = document.getElementById("time").value.trim();
+      const items = document.getElementById("items").value.trim();
+      const description = document.getElementById("description").value.trim();
+      const contact = document.getElementById("contact").value.trim();
+      const mapLink = document.getElementById("mapLink").value.trim();
+      const daysInput = document.getElementById("days");
+
+      if (!title || !address || !date) return null;
+
+      let days = parseInt(daysInput.value, 10);
+      if (!Number.isFinite(days) || days < 1) days = 1;
+      if (days > 30) days = 30;
+
+      const now = Date.now();
+      const expiresAt = now + days * 24 * 60 * 60 * 1000;
+
+      const id = now.toString();
+
+      return {
+        id,
+        title,
+        address,
+        date,
+        time,
+        items,
+        description,
+        contact,
+        mapLink,
+        userName: user.name,
+        userEmail: user.email,
+        daysPaid: days,
+        expiresAt,
+        createdAt: new Date(now).toISOString()
+      };
+    }
+
+    function clearForm() {
+      form.reset();
+      const daysInput = document.getElementById("days");
+      if (daysInput) daysInput.value = 1;
+      updatePreview();
+    }
+
+    function formatDate(dateStr) {
+      if (!dateStr) return "";
+      const d = new Date(dateStr + "T00:00:00");
+      if (Number.isNaN(d.getTime())) return dateStr;
+      return d.toLocaleDateString(undefined, {
+        weekday: "short",
+        year: "numeric",
+        month: "short",
+        day: "numeric"
+      });
+    }
+
+    function daysLeft(sale) {
+      if (!sale.expiresAt) return null;
+      const ms = sale.expiresAt - Date.now();
+      if (ms <= 0) return 0;
+      return Math.ceil(ms / (24 * 60 * 60 * 1000));
+    }
+
+    function shareSale(sale) {
+      const when = `${formatDate(sale.date)}${sale.time ? " | " + sale.time : ""}`;
+      const items = sale.items || "Various items";
+      const text = `Garage Sale: ${sale.title}\n${sale.address}\nWhen: ${when}\nItems: ${items}`;
+      const url = sale.mapLink || window.location.href;
+
+      if (navigator.share) {
+        navigator
+          .share({ title: "Garage Sale", text, url })
+          .catch(() => {});
+      } else if (navigator.clipboard) {
+        navigator.clipboard
+          .writeText(text + "\n" + url)
+          .then(() => {
+            alert("Sale details copied to your clipboard. Paste into Facebook, Messenger, etc.");
+          })
+          .catch(() => {
+            alert("Could not copy automatically. You can select and copy the details instead.");
+          });
+      } else {
+        alert("Sharing is not supported in this browser. You can copy and paste the sale details manually.");
+      }
+    }
+
+    function renderSales(filterText = "") {
+      const includeExpired = currentFilter === "all";
+      const sales = loadSales({ includeExpired });
+      const q = filterText.trim().toLowerCase();
+
+      const filtered = sales.filter((sale) => {
+        if (!q) return true;
+        const haystack = [sale.title, sale.address, sale.items, sale.description]
+          .join(" ")
+          .toLowerCase();
+        return haystack.includes(q);
+      });
+
+      countLabel.textContent = `${filtered.length} sale${filtered.length === 1 ? "" : "s"}`;
+
+      if (!filtered.length) {
+        salesList.innerHTML = `
+          <div class="empty-state">
+            No ${includeExpired ? "listings" : "active paid listings"} yet. Add your first one on the left!
+          </div>
+        `;
+        return;
+      }
+
+      filtered.sort((a, b) => {
+        if (a.date === b.date) {
+          return (a.createdAt || "").localeCompare(b.createdAt || "");
+        }
+        return a.date.localeCompare(b.date);
+      });
+
+      salesList.innerHTML = "";
+
+      filtered.forEach((sale) => {
+        const card = document.createElement("article");
+        card.className = "sale-card";
+
+        const itemsText = sale.items
+          ? sale.items
+              .split(",")
+              .map((s) => s.trim())
+              .filter(Boolean)
+          : [];
+
+        const leftDays = daysLeft(sale);
+        const expiresLine =
+          leftDays === null
+            ? ""
+            : leftDays <= 0
+            ? "Listing expired"
+            : `Expires in ${leftDays} day${leftDays === 1 ? "" : "s"} (paid for ${
+                sale.daysPaid || "?"
+              } day${sale.daysPaid === 1 ? "" : "s"} at $1/day)`;
+
+        const sellerLine = sale.userName
+          ? `Posted by ${sale.userName}${sale.userEmail ? " (" + sale.userEmail + ")" : ""}`
+          : "";
+
+        const isToday = (() => {
+          if (!sale.date) return false;
+          const today = new Date();
+          const d = new Date(sale.date + "T00:00:00");
+          return (
+            d.getFullYear() === today.getFullYear() &&
+            d.getMonth() === today.getMonth() &&
+            d.getDate() === today.getDate()
+          );
+        })();
+
+        const titleTag = isToday ? '<span class="sale-title-tag">Today</span>' : "";
+
+        card.innerHTML = `
+          <div class="sale-header">
+            <div>
+              <div class="sale-title">🏷️ ${sale.title} ${titleTag}</div>
+              <div class="meta-line">${sale.address}</div>
+              ${sellerLine ? `<div class="meta-line">${sellerLine}</div>` : ""}
+            </div>
+            <div class="sale-date">
+              <div>${formatDate(sale.date)}</div>
+              ${sale.time ? `<div>${sale.time}</div>` : ""}
+            </div>
+          </div>
+          <div class="sale-body">
+            ${sale.description ? `<div>${sale.description}</div>` : ""}
+            ${itemsText.length ? `<div><strong>Items:</strong> ${itemsText.join(", ")}</div>` : ""}
+            ${sale.contact ? `<div><strong>Contact:</strong> ${sale.contact}</div>` : ""}
+            ${expiresLine ? `<div class="meta-line">${expiresLine}</div>` : ""}
+          </div>
+          <div class="sale-footer">
+            <div class="sale-tags">
+              ${itemsText
+                .slice(0, 4)
+                .map((item) => `<span class="tag">${item}</span>`)
+                .join("")}
+              ${itemsText.length > 4 ? `<span class="tag">+${itemsText.length - 4} more</span>` : ""}
+            </div>
+            <div class="sale-actions">
+              <button type="button" class="btn-secondary btn-share">Share</button>
+              ${sale.mapLink
+                ? `<a href="${sale.mapLink}" target="_blank" rel="noopener" class="link-btn">View in Maps</a>`
+                : ""}
+            </div>
+          </div>
+        `;
+
+        const shareBtn = card.querySelector(".btn-share");
+        if (shareBtn) {
+          shareBtn.addEventListener("click", () => shareSale(sale));
+        }
+
+        salesList.appendChild(card);
+      });
+    }
+
+    function updatePreview() {
+      const title = document.getElementById("title").value.trim();
+      const address = document.getElementById("address").value.trim();
+      const date = document.getElementById("date").value;
+      const time = document.getElementById("time").value.trim();
+      const items = document.getElementById("items").value.trim();
+
+      previewTitle.textContent = title || "Add a title to preview your sale card…";
+      previewAddress.textContent = address ? `📍 ${address}` : "";
+
+      const niceDate = formatDate(date);
+      previewWhen.textContent = date || time ? `🗓️ ${niceDate}${time ? " • " + time : ""}` : "";
+
+      if (items) {
+        previewItems.textContent = `🧺 Items: ${items}`;
+      } else {
+        previewItems.textContent = "";
+      }
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const user = loadUser();
+      if (!user || !user.name) {
+        alert("Please register your seller account above before posting a paid listing.");
+        return;
+      }
+      if (!user.paymentProvider || !user.paymentDetails) {
+        alert("Please add a payment method to your seller account before posting a paid listing.");
+        return;
+      }
+
+      const sale = createSaleFromForm(user);
+      if (!sale) return;
+
+      const sales = loadSales({ includeExpired: true });
+      sales.push(sale);
+      saveSales(sales);
+      clearForm();
+      renderSales(searchInput.value);
+
+      alert(`Listing posted! Please remember to charge $${sale.daysPaid} for this ${
+        sale.daysPaid === 1 ? "day" : "days"
+      } in your real payment system.`);
+    });
+
+    clearFormBtn.addEventListener("click", () => {
+      clearForm();
+    });
+
+    searchInput.addEventListener("input", (e) => {
+      renderSales(e.target.value);
+    });
+
+    userForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("userName").value.trim();
+      const email = document.getElementById("userEmail").value.trim();
+      const paymentProvider = document.getElementById("paymentProvider").value;
+      const paymentDetails = document.getElementById("paymentDetails").value.trim();
+
+      if (!name) {
+        alert("Please enter your name to register.");
+        return;
+      }
+      if (!paymentProvider) {
+        alert("Please select a payment method.");
+        return;
+      }
+      if (!paymentDetails) {
+        alert("Please enter your payment account or card (last 4 digits or handle).");
+        return;
+      }
+
+      saveUser({ name, email, paymentProvider, paymentDetails });
+      refreshUserUI();
+      alert("Account and payment method saved in this browser (demo only, no real charges).");
+    });
+
+    filterChips.forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const filter = chip.getAttribute("data-filter");
+        if (!filter) return;
+        currentFilter = filter;
+        filterChips.forEach((c) => c.classList.toggle("active", c === chip));
+        renderSales(searchInput.value);
+      });
+    });
+
+    ["title", "address", "date", "time", "items"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener("input", updatePreview);
+        el.addEventListener("change", updatePreview);
+      }
+    });
+
+    // Initial render
+    refreshUserUI();
+    renderSales();
+    updatePreview();
+  </script>
+</body>
+</html>
